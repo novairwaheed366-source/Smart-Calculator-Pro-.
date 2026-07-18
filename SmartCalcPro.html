@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
+  <title>Smart Calc Pro</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;900&family=JetBrains+Mono:wght@300;400;600;700&display=swap"
+    rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg1: #070b18;
+      --bg2: #0f1628;
+      --glass: rgba(255, 255, 255, 0.07);
+      --glass2: rgba(255, 255, 255, 0.12);
+      --brd: rgba(255, 255, 255, 0.10);
+      --brd2: rgba(255, 255, 255, 0.20);
+      --txt: #eef2ff;
+      --sub: rgba(238, 242, 255, 0.45);
+      --sub2: rgba(238, 242, 255, 0.24);
+      --violet: #8b5cf6;
+      --violet2: #a78bfa;
+      --violet3: #c4b5fd;
+      --blue: #3b82f6;
+      --blue2: #60a5fa;
+      --cyan: #06b6d4;
+      --cyan2: #22d3ee;
+      --green: #10b981;
+      --green2: #2fa177;
+      --gold: #f59e0b;
+      --gold2: #fbbf24;
+      --gold3: #fde68a;
+      --pink: #ec4899;
+      --pink2: #f472b6;
+      --red: #ef4444;
+      --red2: #f87171;
+      --orange: #f97316;
+      --orange2: #fb923c;
+    }
+
+    html,
+    body {
+      height: 100%;
+      overflow-x: hidden;
+      font-family: 'Cairo', sans-serif;
+      color: var(--txt);
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(ellipse at 20% 20%, #0d1535 0%, var(--bg1) 60%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    /* floating orbs */
+    .orb {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(90px);
+    }
+
+    .orb1 {
+      width: 500px;
+      height: 500px;
+      top: -150px;
+      right: -150px;
+      background: radial-gradient(circle, rgba(139, 92, 246, .15), transparent 70%);
+      animation: orbF 14s ease-in-out infinite;
+    }
+
+    .orb2 {
+      width: 400px;
+      height: 400px;
+      bottom: -120px;
+      left: -120px;
+      background: radial-gradient(circle, rgba(59, 130, 246, .12), transparent 70%);
+      animation: orbF 18s ease-in-out infinite reverse;
+    }
+
+    .orb3 {
+      width: 300px;
+      height: 300px;
+      top: 40%;
+      left: 40%;
+      background: radial-gradient(circle, rgba(16, 185, 129, .08), transparent 70%);
+      animation: orbF 22s ease-in-out infinite;
+    }
+
+    @keyframes orbF {
+
+      0%,
+      100% {
+        transform: translate(0, 0);
+      }
+
+      33% {
+        transform: translate(40px, -30px);
+      }
+
+      66% {
+        transform: translate(-25px, 35px);
+      }
+    }
+
+    /* ══ SPLASH ══ */
+    #splash {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(ellipse at 50% 40%, #0c1530, var(--bg1) 65%);
+      transition: opacity .9s ease, transform .9s ease;
+    }
+
+    #splash.out {
+      opacity: 0;
+      transform: scale(1.07);
+      pointer-events: none;
+    }
+
+    .sp-sphere {
+      position: relative;
+      width: 110px;
+      height: 110px;
+      margin-bottom: 28px;
+      animation: spFloat 3s ease-in-out infinite;
+    }
+
+    
+    @keyframes spFloat {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(-10px);
+      }
+    }
+
+    .sp-ball {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.55) 0%, transparent 35%),
+        radial-gradient(circle at 70% 75%, rgba(139, 92, 246, 0.3) 0%, transparent 40%),
+        radial-gradient(circle at 50% 50%, #1e1060 0%, #0a0520 100%);
+      box-shadow:
+        0 0 0 1px rgba(139, 92, 246, 0.4),
+        0 20px 60px rgba(139, 92, 246, 0.5),
+        0 0 80px rgba(139, 92, 246, 0.25),
+        inset 0 -8px 24px rgba(0, 0, 0, 0.6),
+        inset 2px 2px 8px rgba(255, 255, 255, 0.08);
+      animation: spSpin 8s linear infinite;
+    }
+
+    @keyframes spSpin {
+      from {
+        filter: hue-rotate(0deg);
+      }
+
+      to {
+        filter: hue-rotate(360deg);
+      }
+    }
+
+    .sp-ball-ico {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .5));
+    }
+
+    /* ring around ball */
+    .sp-ring-h {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 130px;
+      height: 28px;
+      transform: translate(-50%, -50%) rotateX(75deg);
+      border-radius: 50%;
+      border: 2px solid rgba(139, 92, 246, .5);
+      box-shadow: 0 0 18px rgba(139, 92, 246, .4);
+      animation: spRing 4s linear infinite;
+    }
+
+    @keyframes spRing {
+      from {
+        transform: translate(-50%, -50%) rotateX(75deg) rotateZ(0);
+      }
+
+      to {
+        transform: translate(-50%, -50%) rotateX(75deg) rotateZ(360deg);
+      }
+    }
+
+    .sp-name {
+      font-size: 2.1rem;
+      font-weight: 900;
+      background: linear-gradient(110deg, var(--gold2), var(--violet2), var(--blue2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: fadeUp .5s cubic-bezier(0.34, 1.56, 0.64, 1) .35s both;
+    }
+
+    .sp-sub {
+      font-size: .71rem;
+      color: var(--sub2);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-top: 5px;
+      animation: fadeUp .5s ease .55s both;
+    }
+
+    .sp-bar {
+      width: 160px;
+      height: 2px;
+      background: rgba(255, 255, 255, .07);
+      border-radius: 99px;
+      margin-top: 26px;
+      overflow: hidden;
+      animation: fadeUp .4s ease .7s both;
+    }
+
+    .sp-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet), var(--blue2), var(--gold2));
+      animation: barFill 2s ease .8s both;
+    }
+
+    @keyframes barFill {
+      from {
+        width: 0
+      }
+
+      to {
+        width: 100%
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ══ APP ══ */
+    #app {
+      position: relative;
+      z-index: 1;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 12px 12px 80px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity .65s ease, transform .65s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    #app.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ══ HEADER ══ */
+    .hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 18px;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .03));
+      backdrop-filter: blur(32px);
+      -webkit-backdrop-filter: blur(32px);
+      border: 1px solid var(--brd2);
+      border-radius: 24px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+
+    .hdr-l {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .hdr-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      font-size: 1.4rem;
+      background: linear-gradient(135deg, rgba(139, 92, 246, .25), rgba(59, 130, 246, .25));
+      border: 1px solid rgba(139, 92, 246, .4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 18px rgba(139, 92, 246, .25), inset 0 1px 0 rgba(255, 255, 255, .15);
+    }
+
+    .hdr-name {
+      font-size: 1rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--violet2), var(--blue2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hdr-sub {
+      font-size: .59rem;
+      color: var(--sub2);
+      margin-top: 2px;
+    }
+
+    .hdr-r {
+      text-align: left;
+    }
+
+    .hdr-num {
+      font-size: 1.7rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--gold2), var(--gold3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1;
+    }
+
+    .hdr-lbl {
+      font-size: .57rem;
+      color: var(--sub2);
+      margin-top: 2px;
+    }
+
+    /* ══════════════════════════════════════════
+   GLASS BALL NAVIGATION
+══════════════════════════════════════════ */
+    .nav-wrap {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px;
+      background: rgba(255, 255, 255, .04);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--brd);
+      border-radius: 28px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, .3), inset 0 1px 0 rgba(255, 255, 255, .07);
+    }
+
+    .nb {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 4px 10px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      border-radius: 20px;
+      transition: background .25s ease;
+      position: relative;
+    }
+
+    .nb:hover {
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .nb.on {
+      background: rgba(255, 255, 255, .06);
+    }
+
+    /* THE GLASS BALL */
+    .nb-ball {
+      position: relative;
+      width: 52px;
+      height: 52px;
+      transition: transform .55s cubic-bezier(0.34, 1.56, 0.64, 1);
+      will-change: transform;
+    }
+
+    .nb:hover .nb-ball {
+      transform: scale(1.12) translateY(-3px);
+    }
+
+    .nb.on .nb-ball {
+      transform: scale(1.08) translateY(-2px);
+    }
+
+    .ball-body {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      transition: all .4s ease;
+    }
+
+    /* === BALL 1: Violet (Calculator) === */
+    .ball-calc .ball-body {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6) 0%, transparent 32%),
+        radial-gradient(circle at 68% 72%, rgba(139, 92, 246, 0.35) 0%, transparent 38%),
+        radial-gradient(circle at 50% 50%, #2d1b6e 0%, #140a38 100%);
+      box-shadow:
+        0 0 0 1px rgba(139, 92, 246, 0.45),
+        0 8px 28px rgba(139, 92, 246, 0.55),
+        0 0 50px rgba(139, 92, 246, 0.2),
+        inset 0 -6px 16px rgba(0, 0, 0, 0.5),
+        inset 2px 2px 6px rgba(255, 255, 255, 0.1);
+    }
+
+    .nb.on .ball-calc .ball-body,
+    .nb:hover .ball-calc .ball-body {
+      box-shadow:
+        0 0 0 1px rgba(167, 139, 250, 0.7),
+        0 10px 36px rgba(139, 92, 246, 0.75),
+        0 0 65px rgba(139, 92, 246, 0.35),
+        inset 0 -6px 16px rgba(0, 0, 0, 0.5),
+        inset 2px 2px 6px rgba(255, 255, 255, 0.15);
+    }
+
+    /* === BALL 2: Gold (History) === */
+    .ball-hist .ball-body {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6) 0%, transparent 32%),
+        radial-gradient(circle at 68% 72%, rgba(245, 158, 11, 0.4) 0%, transparent 38%),
+        radial-gradient(circle at 50% 50%, #3d2500 0%, #1c1100 100%);
+      box-shadow:
+        0 0 0 1px rgba(245, 158, 11, 0.45),
+        0 8px 28px rgba(245, 158, 11, 0.5),
+        0 0 50px rgba(245, 158, 11, 0.18),
+        inset 0 -6px 16px rgba(0, 0, 0, 0.5),
+        inset 2px 2px 6px rgba(255, 255, 255, 0.1);
+    }
+
+    .nb.on .ball-hist .ball-body,
+    .nb:hover .ball-hist .ball-body {
+      box-shadow:
+        0 0 0 1px rgba(251, 191, 36, 0.7),
+        0 10px 36px rgba(245, 158, 11, 0.7),
+        0 0 65px rgba(245, 158, 11, 0.3),
+        inset 0 -6px 16px rgba(0, 0, 0, 0.5),
+        inset 2px 2px 6px rgba(255, 255, 255, 0.15);
+    }
+
+    /* === BALL 3: Cyan (Currency) === */
+    .ball-fx .ball-body {
+      background:
+        radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.6) 0%, transparent 32%),
+        radial-gradient(circle at 68% 72%, rgba(6, 182, 212, 0.4) 0%, transparent 38%),
+        radial-gradient(circle at 50% 50%, #002a38 0%, #001218 100%);
+      box-shadow:
+        0 0 0 1px rgba(6, 182, 212, 0.45),
+        0 8px 28px rgba(6, 182, 212, 0.5),
+        0 0 50px rgba(6, 182, 212, 0.18),
+        inset 0 -6px 16px rgba(0, 0, 0, 0.5),
+        inset 2px 2px 6px rgba(255, 255, 255, 0.1);
+    }
+
+    .nb.on .ball-fx .ball-body,
+    .nb:hover .ball-fx .ball-body {
+      box-shadow:
+        0 0 0 1px rgba(34, 211, 238, 0.7),
+        0 10px 36px rgba(6, 182, 212, 0.7),
+        0 0 65px rgba(6, 182, 212, 0.3),
+        inset 0 -6px 16px rgba(0, 0, 0, 0.5),
+        inset 2px 2px 6px rgba(255, 255, 255, 0.15);
+    }
+
+    /* orbit ring around each ball */
+    .ball-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 64px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.2px solid currentColor;
+      opacity: 0.5;
+      transform: translate(-50%, -50%) rotateX(72deg) rotateZ(0deg);
+      transition: opacity .3s ease;
+      animation: ballRing 4s linear infinite;
+    }
+
+    .ball-calc .ball-ring {
+      color: var(--violet2);
+    }
+
+    .ball-hist .ball-ring {
+      color: var(--gold2);
+    }
+
+    .ball-fx .ball-ring {
+      color: var(--cyan2);
+    }
+
+    .nb.on .ball-ring {
+      opacity: 0.85;
+    }
+
+    .nb:hover .ball-ring {
+      opacity: 0.7;
+    }
+
+    @keyframes ballRing {
+      from {
+        transform: translate(-50%, -50%) rotateX(72deg) rotateZ(0deg);
+      }
+
+      to {
+        transform: translate(-50%, -50%) rotateX(72deg) rotateZ(360deg);
+      }
+    }
+
+    /* ball icon */
+    .ball-ico {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, .6));
+      transition: transform .45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nb:hover .ball-ico {
+      transform: scale(1.1);
+    }
+
+    .nb.on .ball-ico {
+      transform: scale(1.05);
+    }
+
+    /* label */
+    .nb-lbl {
+      font-family: 'Cairo', sans-serif;
+      font-size: .72rem;
+      font-weight: 700;
+      color: var(--sub);
+      transition: color .25s ease, transform .3s ease;
+      letter-spacing: .3px;
+    }
+
+    .nb.on .nb-lbl {
+      color: var(--txt);
+    }
+
+    .nb:hover .nb-lbl {
+      color: var(--txt);
+      transform: translateY(-1px);
+    }
+
+    /* active dot */
+    .nb-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0;
+      transform: scale(0);
+      transition: opacity .3s ease, transform .35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .nb.on .nb-dot {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .nb-calc-dot {
+      color: var(--violet2);
+    }
+
+    .nb-hist-dot {
+      color: var(--gold2);
+    }
+
+    .nb-fx-dot {
+      color: var(--cyan2);
+    }
+
+    /* ══ TABS ══ */
+    .tab {
+      display: none;
+    }
+
+    .tab.on {
+      display: block;
+      animation: tabIn .32s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    @keyframes tabIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0)
+      }
+    }
+
+    /* ══ SCREEN ══ */
+    .screen {
+      position: relative;
+      min-height: 182px;
+      overflow: hidden;
+      border-radius: 26px;
+      padding: 20px 22px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: linear-gradient(155deg, rgba(255, 255, 255, .075) 0%, rgba(255, 255, 255, .02) 100%);
+      backdrop-filter: blur(50px);
+      -webkit-backdrop-filter: blur(50px);
+      border: 1px solid rgba(255, 255, 255, .18);
+      box-shadow:
+        0 12px 48px rgba(0, 0, 0, .55),
+        inset 0 1.5px 0 rgba(255, 255, 255, .15),
+        inset 0 -1px 0 rgba(255, 255, 255, .04);
+    }
+
+    .scr-glow1 {
+      position: absolute;
+      top: -60px;
+      right: -60px;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139, 92, 246, .13), transparent 65%);
+      pointer-events: none;
+    }
+
+    .scr-glow2 {
+      position: absolute;
+      bottom: -60px;
+      left: -40px;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(59, 130, 246, .1), transparent 65%);
+      pointer-events: none;
+    }
+
+    .op-badge {
+      position: absolute;
+      top: 14px;
+      left: 14px;
+      background: rgba(167, 139, 250, .15);
+      border: 1px solid rgba(167, 139, 250, .3);
+      border-radius: 10px;
+      padding: 3px 12px;
+      font-size: .63rem;
+      color: var(--violet3);
+      font-family: 'JetBrains Mono', monospace;
+      backdrop-filter: blur(8px);
+      opacity: 0;
+      transform: translateX(12px) scale(.75);
+      transition: opacity .38s ease, transform .42s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .op-badge.show {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+
+    .scr-prev {
+      font-size: .67rem;
+      color: var(--sub2);
+      font-family: 'JetBrains Mono', monospace;
+      min-height: 15px;
+      margin-bottom: 3px;
+    }
+
+    .scr-eq {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .85rem;
+      color: var(--sub);
+      min-height: 21px;
+      margin-bottom: 7px;
+      word-break: break-all;
+    }
+
+    .scr-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      color: var(--txt);
+      word-break: break-all;
+      line-height: 1.1;
+      transition: color .2s ease, font-size .15s ease;
+    }
+
+    .scr-num.pop {
+      animation: numPop .3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .scr-num.err {
+      color: var(--red2);
+    }
+
+    @keyframes numPop {
+      0% {
+        opacity: .6;
+        transform: scale(.96)
+      }
+
+      60% {
+        transform: scale(1.04)
+      }
+
+      100% {
+        opacity: 1;
+        transform: scale(1)
+      }
+    }
+
+    .scr-acts {
+      display: flex;
+      gap: 6px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .sa {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid rgba(255, 255, 255, .12);
+      border-radius: 9px;
+      color: var(--sub);
+      font-size: .63rem;
+      padding: 4px 11px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      backdrop-filter: blur(6px);
+      transition: all .2s ease;
+    }
+
+    .sa:hover {
+      background: rgba(255, 255, 255, .14);
+      color: var(--txt);
+    }
+
+    .sa.ok {
+      background: rgba(52, 211, 153, .12);
+      border-color: rgba(52, 211, 153, .3);
+      color: var(--green2);
+    }
+
+    /* ══ MODE ══ */
+    .modes {
+      display: flex;
+      gap: 5px;
+      margin-bottom: 9px;
+    }
+
+    .mb {
+      flex: 1;
+      padding: 8px;
+      cursor: pointer;
+      font-family: 'Cairo', sans-serif;
+      font-size: .76rem;
+      font-weight: 600;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid var(--brd);
+      color: var(--sub);
+      backdrop-filter: blur(10px);
+      transition: all .22s ease;
+    }
+
+    .mb.on {
+      background: rgba(139, 92, 246, .16);
+      border-color: rgba(139, 92, 246, .35);
+      color: var(--violet2);
+    }
+
+    /* ══ BUTTONS ══ */
+    .grid {
+      display: grid;
+      gap: 8px;
+    }
+
+    .g4 {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .g5 {
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .btn {
+      position: relative;
+      overflow: hidden;
+      outline: none;
+      cursor: pointer;
+      border-radius: 20px;
+      min-height: 64px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1.08rem;
+      font-weight: 600;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      will-change: transform;
+      transform: translateZ(0);
+      transition: transform .42s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .22s ease, background .18s ease;
+    }
+
+    /* top shine */
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .13) 0%, transparent 100%);
+      border-radius: inherit;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+
+    /* press ripple */
+    .btn::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle at center, rgba(255, 255, 255, .24) 0%, transparent 65%);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .35s;
+    }
+
+    .btn:active {
+      transform: scale(.86) translateZ(0) !important;
+      transition: transform .09s ease !important;
+    }
+
+    .btn:active::after {
+      opacity: 1;
+    }
+
+    .btn:active::before {
+      opacity: 0;
+    }
+
+    @media(hover:hover) {
+      .btn:hover {
+        transform: scale(1.05) translateY(-2px) translateZ(0);
+      }
+    }
+
+    /* types */
+    .bn {
+      background: rgba(255, 255, 255, .08);
+      border: 1px solid rgba(255, 255, 255, .12);
+      color: var(--txt);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, .28), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+
+    @media(hover:hover) {
+      .bn:hover {
+        background: rgba(255, 255, 255, .14);
+        border-color: rgba(255, 255, 255, .22);
+      }
+    }
+
+    .bo {
+      background: rgba(139, 92, 246, .18);
+      border: 1px solid rgba(139, 92, 246, .3);
+      color: var(--violet2);
+      box-shadow: 0 4px 18px rgba(139, 92, 246, .16), inset 0 1px 0 rgba(255, 255, 255, .12);
+    }
+
+    @media(hover:hover) {
+      .bo:hover {
+        background: rgba(139, 92, 246, .28);
+        box-shadow: 0 4px 24px rgba(139, 92, 246, .32);
+      }
+    }
+
+    .bf {
+      background: rgba(59, 130, 246, .15);
+      border: 1px solid rgba(96, 165, 250, .25);
+      color: var(--blue2);
+      font-size: .82rem !important;
+      box-shadow: 0 3px 14px rgba(59, 130, 246, .12), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+
+    @media(hover:hover) {
+      .bf:hover {
+        background: rgba(59, 130, 246, .26);
+        box-shadow: 0 4px 22px rgba(59, 130, 246, .28);
+      }
+    }
+
+    .bfp {
+      background: rgba(167, 139, 250, .13);
+      border: 1px solid rgba(167, 139, 250, .24);
+      color: var(--violet3);
+      font-size: .82rem !important;
+      box-shadow: 0 3px 12px rgba(167, 139, 250, .1), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+
+    .bc {
+      background: rgba(239, 68, 68, .15);
+      border: 1px solid rgba(248, 113, 113, .25);
+      color: var(--red2);
+      box-shadow: 0 3px 14px rgba(239, 68, 68, .12), inset 0 1px 0 rgba(255, 255, 255, .1);
+    }
+
+    @media(hover:hover) {
+      .bc:hover {
+        background: rgba(239, 68, 68, .26);
+      }
+    }
+
+    .bd {
+      background: rgba(245, 158, 11, .13);
+      border: 1px solid rgba(251, 191, 36, .22);
+      color: var(--gold2);
+    }
+
+    .bs {
+      background: rgba(236, 72, 153, .13);
+      border: 1px solid rgba(244, 114, 182, .22);
+      color: var(--pink2);
+    }
+
+    .bcy {
+      background: rgba(6, 182, 212, .13);
+      border: 1px solid rgba(34, 211, 238, .22);
+      color: var(--cyan2);
+    }
+
+    .beq {
+      background: linear-gradient(135deg, rgba(139, 92, 246, .35), rgba(59, 130, 246, .35));
+      border: 1px solid rgba(167, 139, 250, .5);
+      color: #fff;
+      font-size: 1.4rem !important;
+      font-weight: 900 !important;
+      box-shadow:
+        0 6px 28px rgba(139, 92, 246, .45),
+        0 2px 8px rgba(0, 0, 0, .3),
+        inset 0 1.5px 0 rgba(255, 255, 255, .3),
+        inset 0 -1px 0 rgba(0, 0, 0, .15);
+      text-shadow: 0 0 20px rgba(255, 255, 255, .5);
+    }
+
+    @media(hover:hover) {
+      .beq:hover {
+        box-shadow: 0 8px 38px rgba(139, 92, 246, .65), 0 2px 8px rgba(0, 0, 0, .3), inset 0 1.5px 0 rgba(255, 255, 255, .3);
+        transform: scale(1.05) translateY(-2px) translateZ(0) !important;
+      }
+    }
+
+    .beq:active {
+      transform: scale(.9) translateZ(0) !important;
+    }
+
+    .bw {
+      grid-column: span 2;
+    }
+
+    .bt {
+      grid-row: span 2;
+    }
+
+    /* ══ CARDS ══ */
+    .card {
+      background: rgba(255, 255, 255, .06);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+      border: 1px solid var(--brd2);
+      border-radius: 22px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .08);
+    }
+
+    .card-ttl {
+      font-size: .88rem;
+      font-weight: 700;
+      color: var(--violet2);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* ══ INPUTS ══ */
+    .inp {
+      width: 100%;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--brd);
+      border-radius: 13px;
+      padding: 10px 14px;
+      color: var(--txt);
+      font-family: 'Cairo', sans-serif;
+      font-size: .87rem;
+      outline: none;
+      backdrop-filter: blur(8px);
+      transition: border-color .22s ease, box-shadow .22s ease;
+    }
+
+    .inp:focus {
+      border-color: rgba(139, 92, 246, .5);
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, .1);
+    }
+
+    .inp::placeholder {
+      color: var(--sub2);
+    }
+
+    .inp.big {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.3rem;
+      padding: 13px 16px;
+    }
+
+    .sel {
+      flex: 1;
+      background: rgba(255, 255, 255, .06);
+      border: 1px solid var(--brd);
+      border-radius: 13px;
+      padding: 11px 12px;
+      color: var(--txt);
+      font-family: 'Cairo', sans-serif;
+      font-size: .84rem;
+      outline: none;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: border-color .2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    .sel:focus {
+      border-color: rgba(139, 92, 246, .45);
+    }
+
+    /* ══ BUTTONS ACTION ══ */
+    .abtn {
+      width: 100%;
+      padding: 14px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      background: linear-gradient(135deg, rgba(139, 92, 246, .5), rgba(59, 130, 246, .5));
+      border: 1px solid rgba(139, 92, 246, .4);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 700;
+      font-family: 'Cairo', sans-serif;
+      letter-spacing: .3px;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 5px 24px rgba(139, 92, 246, .38), inset 0 1px 0 rgba(255, 255, 255, .2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      will-change: transform;
+      transform: translateZ(0);
+      transition: transform .42s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow .22s ease;
+    }
+
+    .abtn:active {
+      transform: scale(.95) translateZ(0) !important;
+      transition: transform .09s ease !important;
+    }
+
+    @media(hover:hover) {
+      .abtn:hover {
+        transform: scale(1.025) translateZ(0);
+        box-shadow: 0 7px 32px rgba(139, 92, 246, .55);
+      }
+    }
+
+    .sbtn {
+      background: rgba(255, 255, 255, .07);
+      border: 1px solid var(--brd);
+      border-radius: 9px;
+      color: var(--sub);
+      font-family: 'Cairo', sans-serif;
+      font-size: .68rem;
+      padding: 4px 10px;
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+
+    .sbtn:hover {
+      background: rgba(255, 255, 255, .14);
+      color: var(--txt);
+    }
+
+    .sbtn.d {
+      color: var(--red2);
+    }
+
+    .sbtn.d:hover {
+      background: rgba(239, 68, 68, .14);
+    }
+
+    .rbtn {
+      background: rgba(52, 211, 153, .1);
+      border: 1px solid rgba(52, 211, 153, .25);
+      border-radius: 11px;
+      color: var(--green2);
+      font-family: 'Cairo', sans-serif;
+      font-size: .73rem;
+      padding: 7px 13px;
+      cursor: pointer;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all .2s ease;
+    }
+
+    .rbtn:hover {
+      background: rgba(52, 211, 153, .18);
+    }
+
+    /* ══ SWAP ══ */
+    .swap {
+      background: rgba(6, 182, 212, .14);
+      border: 1px solid rgba(34, 211, 238, .28);
+      border-radius: 13px;
+      color: var(--cyan2);
+      font-size: 1.2rem;
+      padding: 10px 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      backdrop-filter: blur(8px);
+      will-change: transform;
+      transition: transform .5s cubic-bezier(0.34, 1.56, 0.64, 1), background .2s;
+    }
+
+    .swap:hover {
+      background: rgba(6, 182, 212, .24);
+    }
+
+    /* ══ COUNTERS ══ */
+    .cg {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .cc {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid var(--brd);
+      border-radius: 16px;
+      padding: 14px 10px;
+      text-align: center;
+      backdrop-filter: blur(12px);
+      transition: background .2s;
+    }
+
+    .cc:hover {
+      background: rgba(255, 255, 255, .09);
+    }
+
+    .cn {
+      font-size: 2rem;
+      font-weight: 900;
+      background: linear-gradient(90deg, var(--gold2), var(--gold3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-family: 'JetBrains Mono', monospace;
+      line-height: 1;
+    }
+
+    .cl {
+      font-size: .63rem;
+      color: var(--sub2);
+      margin-top: 4px;
+    }
+
+    /* ══ HISTORY ══ */
+    .hi {
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid var(--brd);
+      border-radius: 16px;
+      padding: 11px 14px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      transition: background .18s, border-color .18s;
+      animation: hiIn .28s ease both;
+    }
+
+    .hi:hover {
+      background: rgba(255, 255, 255, .08);
+      border-color: var(--brd2);
+    }
+
+    @keyframes hiIn {
+      from {
+        opacity: 0;
+        transform: translateX(14px)
+      }
+
+      to {
+        opacity: 1;
+        transform: translateX(0)
+      }
+    }
+
+    .hi-eq {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: .72rem;
+      color: var(--sub2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .hi-res {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.07rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--gold2), var(--gold3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hi-meta {
+      font-size: .59rem;
+      color: rgba(238, 242, 255, .2);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .hi-ops {
+      background: rgba(167, 139, 250, .12);
+      border: 1px solid rgba(167, 139, 250, .22);
+      border-radius: 5px;
+      padding: 1px 7px;
+      color: var(--violet3);
+    }
+
+    .hi-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* ══ FX ══ */
+    .fx-res {
+      margin-top: 14px;
+      border-radius: 18px;
+      padding: 18px;
+      background: linear-gradient(135deg, rgba(52, 211, 153, .1), rgba(6, 182, 212, .1));
+      border: 1px solid rgba(52, 211, 153, .22);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 4px 20px rgba(52, 211, 153, .08), inset 0 1px 0 rgba(255, 255, 255, .1);
+      animation: resIn .38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes resIn {
+      from {
+        opacity: 0;
+        transform: scale(.93) translateY(6px)
+      }
+
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0)
+      }
+    }
+
+    .fx-big {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--green2), var(--cyan2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      line-height: 1.1;
+    }
+
+    .fx-big span {
+      font-size: 1rem;
+      color: var(--sub);
+      font-weight: 400;
+      margin-right: 8px;
+      -webkit-text-fill-color: var(--sub);
+    }
+
+    .fx-rate {
+      font-size: .68rem;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--sub2);
+      margin-top: 3px;
+    }
+
+    .fx-div {
+      border: none;
+      border-top: 1px solid rgba(255, 255, 255, .07);
+      margin: 10px 0;
+    }
+
+    .rt-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, .04);
+      font-size: .82rem;
+      transition: padding .18s;
+    }
+
+    .rt-row:last-child {
+      border: none;
+    }
+
+    .rt-row:hover {
+      padding-right: 6px;
+    }
+
+    .rt-val {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 600;
+      background: linear-gradient(90deg, var(--gold2), var(--gold3));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .err-box {
+      padding: 7px 12px;
+      background: rgba(239, 68, 68, .1);
+      border: 1px solid rgba(239, 68, 68, .22);
+      border-radius: 10px;
+      color: var(--red2);
+      font-size: .78rem;
+      margin-bottom: 10px;
+      animation: fadeUp .22s ease;
+    }
+
+    .offline {
+      padding: 5px 12px;
+      background: rgba(245, 158, 11, .09);
+      border: 1px solid rgba(245, 158, 11, .22);
+      border-radius: 9px;
+      color: var(--gold2);
+      font-size: .7rem;
+      margin-top: 9px;
+      animation: offP 2s ease-in-out infinite;
+    }
+
+    @keyframes offP {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .45
+      }
+    }
+
+    /* misc */
+    ::-webkit-scrollbar {
+      width: 3px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, .1);
+      border-radius: 99px;
+    }
+
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+    }
+
+    input[type=number] {
+      -moz-appearance: textfield;
+    }
+
+    select option {
+      background: #0e1228;
+    }
+
+    @media(max-width:380px) {
+      .btn {
+        min-height: 56px !important;
+        font-size: .9rem !important;
+      }
+
+      .scr-num {
+        font-size: 1.9rem !important;
+      }
+
+      .grid {
+        gap: 6px !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+
+  <!-- ════ SPLASH ════ -->
+  <div id="splash">
+    <div class="sp-sphere">
+      <div class="sp-ball">
+        <div class="sp-ball-ico">🧮</div>
+      </div>
+      <div class="sp-ring-h"></div>
+    </div>
+    <div class="sp-name">Smart Calc Pro</div>
+    <div class="sp-sub">Glassmorphism Edition</div>
+    <div class="sp-bar">
+      <div class="sp-fill"></div>
+    </div>
+  </div>
+
+  <!-- ════ APP ════ -->
+  <div id="app">
+
+    <!-- HEADER -->
+    <div class="hdr">
+      <div class="hdr-l">
+        <div class="hdr-ico">🧮</div>
+        <div>
+          <div class="hdr-name">Smart Calc Pro</div>
+          <div class="hdr-sub">دقة عالية • Glassmorphism</div>
+        </div>
+      </div>
+      <div class="hdr-r">
+        <div class="hdr-num" id="hdr-total">0</div>
+        <div class="hdr-lbl">عملية كلياً</div>
+      </div>
+    </div>
+
+    <!-- ══ GLASS BALL NAV ══ -->
+    <div class="nav-wrap">
+
+      <!-- BALL 1: Calculator -->
+      <button class="nb on" onclick="goTab('calc',this)" id="nb-calc">
+        <div class="nb-ball ball-calc">
+          <div class="ball-body"></div>
+          <div class="ball-ring"></div>
+          <div class="ball-ico">⊞</div>
+        </div>
+        <div class="nb-lbl">حاسبة</div>
+        <div class="nb-dot nb-calc-dot"></div>
+      </button>
+
+      <!-- BALL 2: History -->
+      <button class="nb" onclick="goTab('hist',this)" id="nb-hist">
+        <div class="nb-ball ball-hist">
+          <div class="ball-body"></div>
+          <div class="ball-ring"></div>
+          <div class="ball-ico">◷</div>
+        </div>
+        <div class="nb-lbl">السجل</div>
+        <div class="nb-dot nb-hist-dot"></div>
+      </button>
+
+      <!-- BALL 3: Currency -->
+      <button class="nb" onclick="goTab('fx',this)" id="nb-fx">
+        <div class="nb-ball ball-fx">
+          <div class="ball-body"></div>
+          <div class="ball-ring"></div>
+          <div class="ball-ico">💱</div>
+        </div>
+        <div class="nb-lbl">عملات</div>
+        <div class="nb-dot nb-fx-dot"></div>
+      </button>
+
+    </div>
+
+    <!-- ═══ TAB: CALC ═══ -->
+    <div id="tab-calc" class="tab on">
+      <div class="screen">
+        <div class="scr-glow1"></div>
+        <div class="scr-glow2"></div>
+        <div class="op-badge" id="op-badge"></div>
+        <div class="scr-prev" id="scr-prev"></div>
+        <div class="scr-eq" id="scr-eq"></div>
+        <div class="scr-num" id="scr-num" style="font-size:3.4rem;">0</div>
+        <div class="scr-acts">
+          <button class="sa" id="cp-btn" onclick="copyResult()">نسخ الناتج</button>
+          <button class="sa" onclick="copyEq()">نسخ المعادلة</button>
+        </div>
+      </div>
+      <div class="modes">
+        <button class="mb on" id="m-s" onclick="setMode('s')">عادي</button>
+        <button class="mb" id="m-c" onclick="setMode('c')">علمي</button>
+      </div>
+      <!-- SIMPLE -->
+      <div class="grid g4" id="g-s">
+        <button class="btn bc" onclick="press('C')">C</button>
+        <button class="btn bs" onclick="press('±')">±</button>
+        <button class="btn bcy" onclick="press('%')">%</button>
+        <button class="btn bo" onclick="press('÷')">÷</button>
+        <button class="btn bn" onclick="press('7')">7</button>
+        <button class="btn bn" onclick="press('8')">8</button>
+        <button class="btn bn" onclick="press('9')">9</button>
+        <button class="btn bo" onclick="press('×')">×</button>
+        <button class="btn bn" onclick="press('4')">4</button>
+        <button class="btn bn" onclick="press('5')">5</button>
+        <button class="btn bn" onclick="press('6')">6</button>
+        <button class="btn bo" onclick="press('-')">−</button>
+        <button class="btn bn" onclick="press('1')">1</button>
+        <button class="btn bn" onclick="press('2')">2</button>
+        <button class="btn bn" onclick="press('3')">3</button>
+        <button class="btn bo" onclick="press('+')">+</button>
+        <button class="btn bd" onclick="press('⌫')">⌫</button>
+        <button class="btn bn bw" onclick="press('0')">0</button>
+        <button class="btn bn" onclick="press('.')">.</button>
+        <button class="btn beq" onclick="press('=')">=</button>
+      </div>
+      <!-- SCIENTIFIC -->
+      <div class="grid g5" id="g-c" style="display:none;">
+        <button class="btn bf" onclick="press('sin')">sin</button>
+        <button class="btn bf" onclick="press('cos')">cos</button>
+        <button class="btn bf" onclick="press('tan')">tan</button>
+        <button class="btn bf" onclick="press('log')">log</button>
+        <button class="btn bf" onclick="press('ln')">ln</button>
+        <button class="btn bf" onclick="press('π')">π</button>
+        <button class="btn bf" onclick="press('(')">(</button>
+        <button class="btn bf" onclick="press(')')">)</button>
+        <button class="btn bf" onclick="press('√')">√</button>
+        <button class="btn bf" onclick="press('n!')">n!</button>
+        <button class="btn bfp" onclick="press('x²')">x²</button>
+        <button class="btn bfp" onclick="press('x³')">x³</button>
+        <button class="btn bfp" style="font-size:.75rem!important;" onclick="press('1/x')">1/x</button>
+        <button class="btn bfp" style="font-size:.75rem!important;" onclick="press('mod')">mod</button>
+        <button class="btn bc" onclick="press('C')">C</button>
+        <button class="btn bn" onclick="press('7')">7</button>
+        <button class="btn bn" onclick="press('8')">8</button>
+        <button class="btn bn" onclick="press('9')">9</button>
+        <button class="btn bo" onclick="press('÷')">÷</button>
+        <button class="btn bd" onclick="press('⌫')">⌫</button>
+        <button class="btn bn" onclick="press('4')">4</button>
+        <button class="btn bn" onclick="press('5')">5</button>
+        <button class="btn bn" onclick="press('6')">6</button>
+        <button class="btn bo" onclick="press('×')">×</button>
+        <button class="btn beq bt" onclick="press('=')" style="min-height:auto;aspect-ratio:auto;">=</button>
+        <button class="btn bn" onclick="press('1')">1</button>
+        <button class="btn bn" onclick="press('2')">2</button>
+        <button class="btn bn" onclick="press('3')">3</button>
+        <button class="btn bo" onclick="press('-')">−</button>
+        <button class="btn bn bw" onclick="press('0')" style="aspect-ratio:auto;">0</button>
+        <button class="btn bn" onclick="press('.')">.</button>
+        <button class="btn bo" onclick="press('+')">+</button>
+      </div>
+    </div>
+
+    <!-- ═══ TAB: HISTORY ═══ -->
+    <div id="tab-hist" class="tab">
+      <div class="card">
+        <div class="card-ttl">
+          <span>📋 السجل <span id="h-cnt" style="color:var(--sub);font-size:.72rem;"></span></span>
+          <button class="sbtn d" onclick="clearHist()">حذف الكل</button>
+        </div>
+        <input class="inp" id="h-search" placeholder="🔍 بحث..." oninput="renderHist()" />
+      </div>
+      <div class="cg">
+        <div class="cc">
+          <div class="cn" id="c-ses">0</div>
+          <div class="cl">الجلسة</div>
+        </div>
+        <div class="cc">
+          <div class="cn" id="c-tot">0</div>
+          <div class="cl">الإجمالي</div>
+        </div>
+      </div>
+      <div id="h-list"></div>
+    </div>
+
+    <!-- ═══ TAB: CURRENCY ═══ -->
+    <div id="tab-fx" class="tab">
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-size:.9rem;font-weight:700;color:var(--cyan2);">💱 محول العملات</div>
+            <div id="fx-src" style="font-size:.61rem;color:var(--sub2);margin-top:2px;"></div>
+          </div>
+          <button class="rbtn" id="rfbtn" onclick="loadRates()">
+            <span id="rf-ico">🔄</span><span id="rf-txt">تحديث</span>
+          </button>
+        </div>
+        <div id="fx-off" class="offline" style="display:none;">⚠️ أسعار تقريبية — لا يوجد اتصال</div>
+      </div>
+      <div class="card">
+        <label style="font-size:.68rem;color:var(--sub2);display:block;margin-bottom:5px;">المبلغ</label>
+        <input type="number" class="inp big" id="fx-amt" placeholder="0" onkeydown="if(event.key==='Enter')doConvert()"
+          style="margin-bottom:12px;" />
+        <div style="display:flex;align-items:flex-end;gap:8px;margin-bottom:14px;">
+          <div style="flex:1;">
+            <label style="font-size:.64rem;color:var(--sub2);display:block;margin-bottom:4px;">من</label>
+            <select class="sel" id="fx-from">
+              <option value="KWD">🇰🇼 دينار كويتي</option>
+              <option value="SAR">🇸🇦 ريال سعودي</option>
+              <option value="AED">🇦🇪 درهم إماراتي</option>
+              <option value="QAR">🇶🇦 ريال قطري</option>
+              <option value="BHD">🇧🇭 دينار بحريني</option>
+              <option value="OMR">🇴🇲 ريال عماني</option>
+              <option value="EGP">🇪🇬 جنيه مصري</option>
+              <option value="USD" selected>🇺🇸 دولار أمريكي</option>
+              <option value="EUR">🇪🇺 يورو</option>
+              <option value="GBP">🇬🇧 جنيه إسترليني</option>
+            </select>
+          </div>
+          <button class="swap" id="swap-btn" onclick="swapCur()">⇄</button>
+          <div style="flex:1;">
+            <label style="font-size:.64rem;color:var(--sub2);display:block;margin-bottom:4px;">إلى</label>
+            <select class="sel" id="fx-to">
+              <option value="KWD" selected>🇰🇼 دينار كويتي</option>
+              <option value="SAR">🇸🇦 ريال سعودي</option>
+              <option value="AED">🇦🇪 درهم إماراتي</option>
+              <option value="QAR">🇶🇦 ريال قطري</option>
+              <option value="BHD">🇧🇭 دينار بحريني</option>
+              <option value="OMR">🇴🇲 ريال عماني</option>
+              <option value="EGP">🇪🇬 جنيه مصري</option>
+              <option value="USD">🇺🇸 دولار أمريكي</option>
+              <option value="EUR">🇪🇺 يورو</option>
+              <option value="GBP">🇬🇧 جنيه إسترليني</option>
+            </select>
+          </div>
+        </div>
+        <div id="fx-err" class="err-box" style="display:none;"></div>
+        <button class="abtn" onclick="doConvert()"><span>💱</span>تحويل الآن</button>
+        <div id="fx-res"></div>
+      </div>
+      <div class="card">
+        <div class="card-ttl"><span>📈 أسعار الصرف</span><span id="rt-live"
+            style="font-size:.7rem;color:var(--sub);"></span></div>
+        <div id="rates-tbl"></div>
+      </div>
+    </div>
+
+  </div><!-- /app -->
+
+  <script>
+    /* ── SPLASH ── */
+    window.addEventListener('load', () => {
+      setTimeout(() => document.getElementById('splash').classList.add('out'), 2300);
+      setTimeout(() => { document.getElementById('splash').style.display = 'none'; document.getElementById('app').classList.add('show'); }, 3100);
+      loadRates(); updateCounters(); renderHist(); updateHdr();
+    });
+
+    /* ── TABS ── */
+    function goTab(name, btn) {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+      document.querySelectorAll('.nb').forEach(b => b.classList.remove('on'));
+      document.getElementById('tab-' + name).classList.add('on');
+      btn.classList.add('on');
+      if (name === 'hist') renderHist();
+    }
+
+    /* ── CALC ── */
+    let D = '0', EQ = '', fresh = false;
+
+    function calcEngine(expr) {
+      try {
+        let e = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/π/g, '3.14159265358979323846').replace(/\bmod\b/gi, '%').replace(/\s/g, '');
+        const fns = { sin: x => Math.sin(x * Math.PI / 180), cos: x => Math.cos(x * Math.PI / 180), tan: x => Math.tan(x * Math.PI / 180), log: x => Math.log10(x), ln: x => Math.log(x), sqrt: x => Math.sqrt(x) };
+        for (const [fn, impl] of Object.entries(fns)) e = e.replace(new RegExp(fn + '\\(([^)]+)\\)', 'g'), (_, a) => impl(+a));
+        e = e.replace(/(\d+\.?\d*)!/g, (_, n) => { let f = 1; for (let i = 2; i <= +n; i++)f *= i; return f; });
+        const r = Function('"use strict";return(' + e + ')')();
+        if (!isFinite(r)) return { ok: false, val: 'خطأ' };
+        return { ok: true, val: parseFloat(r.toPrecision(12)).toString() };
+      } catch { return { ok: false, val: 'خطأ' }; }
+    }
+    function countOps(expr) { let c = 0, prev = ''; for (const ch of expr) { if (/[\d)]/.test(ch)) prev = ch; else if ('+-×÷*/'.includes(ch) && /[\d)]/.test(prev)) { c++; prev = ''; } } return c; }
+
+    function updateDisplay() {
+      const el = document.getElementById('scr-num');
+      const len = D.length;
+      // instant font size + text (no delay, no transition on text itself)
+      el.style.fontSize = len > 13 ? '1.5rem' : len > 9 ? '2rem' : len > 5 ? '2.7rem' : '3.4rem';
+      el.textContent = D;
+      el.classList.toggle('err', D === 'خطأ');
+      // subtle pop only on = result or unary ops, not every digit
+      if (D !== '0' && D !== '') { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+    }
+    function updateDisplayQuiet() {
+      // Instant update with NO animation — for digit presses
+      const el = document.getElementById('scr-num');
+      const len = D.length;
+      el.style.fontSize = len > 13 ? '1.5rem' : len > 9 ? '2rem' : len > 5 ? '2.7rem' : '3.4rem';
+      el.textContent = D;
+      el.classList.toggle('err', D === 'خطأ');
+      el.classList.remove('pop');
+    }
+    function showBadge(n) {
+      if (!n) return;
+      const b = document.getElementById('op-badge');
+      b.textContent = '⚙ ' + n + (n === 1 ? ' عملية' : ' عمليات');
+      b.classList.add('show'); setTimeout(() => b.classList.remove('show'), 3000);
+    }
+
+    function press(btn) {
+      if (btn === 'C') { D = '0'; EQ = ''; fresh = false; document.getElementById('scr-prev').textContent = ''; document.getElementById('scr-eq').textContent = ''; updateDisplay(); return; }
+      if (btn === '⌫') { D = D.length <= 1 ? '0' : D.slice(0, -1) || '0'; updateDisplayQuiet(); return; }
+      if (btn === '±') { D = D === '0' ? '0' : D.startsWith('-') ? D.slice(1) : '-' + D; updateDisplay(); return; }
+      if (btn === '.') { if (!D.includes('.')) D += '.'; updateDisplayQuiet(); return; }
+      if (btn === 'π') { D = '3.14159265358979'; fresh = false; updateDisplay(); return; }
+      if ('0123456789'.includes(btn)) { D = (D === '0' || fresh) ? btn : D + btn; fresh = false; updateDisplayQuiet(); return; }
+      if (['+', '-', '×', '÷', 'mod'].includes(btn)) { EQ = (fresh ? D : EQ + D) + ' ' + btn + ' '; D = '0'; fresh = false; document.getElementById('scr-eq').textContent = EQ; updateDisplay(); return; }
+      if (btn === '=') {
+        const full = (EQ + D).trim(); if (!full || full === '0') return;
+        const { ok, val } = calcEngine(full); const ops = countOps(full);
+        const prev = document.getElementById('scr-prev');
+        prev.textContent = full + ' ='; prev.style.animation = 'none'; void prev.offsetWidth; prev.style.animation = '';
+        EQ = ''; D = val; fresh = true; document.getElementById('scr-eq').textContent = '';
+        if (ok) { addHist(full, val, ops); showBadge(ops); }
+        updateDisplay(); return;
+      }
+      const num = parseFloat(D) || 0; let res = null;
+      try {
+        if (btn === '√') res = Math.sqrt(num); if (btn === 'x²') res = num * num; if (btn === 'x³') res = num * num * num;
+        if (btn === '1/x') res = num === 0 ? NaN : 1 / num; if (btn === '%') res = num / 100;
+        if (btn === 'n!') { let f = 1; for (let i = 2; i <= Math.round(num); i++)f *= i; res = f; }
+        if (btn === 'sin') res = Math.sin(num * Math.PI / 180); if (btn === 'cos') res = Math.cos(num * Math.PI / 180);
+        if (btn === 'tan') res = Math.tan(num * Math.PI / 180); if (btn === 'log') res = Math.log10(num); if (btn === 'ln') res = Math.log(num);
+      } catch { }
+      if (res !== null) { D = isFinite(res) ? parseFloat(res.toPrecision(12)).toString() : 'خطأ'; EQ = ''; fresh = true; updateDisplay(); }
+    }
+
+    document.addEventListener('keydown', e => {
+      if (!document.getElementById('tab-calc').classList.contains('on')) return;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      const k = e.key;
+      if ('0123456789'.includes(k)) press(k);
+      else if (k === '+') press('+'); else if (k === '-') press('-'); else if (k === '*') press('×');
+      else if (k === '/') { e.preventDefault(); press('÷'); }
+      else if (k === '.') press('.'); else if (k === 'Enter' || k === '=') press('=');
+      else if (k === 'Backspace') press('⌫'); else if (k === 'Escape') press('C');
+      else if (k === '(') press('('); else if (k === ')') press(')');
+    });
+
+    function copyResult() { navigator.clipboard.writeText(D).catch(() => { }); const b = document.getElementById('cp-btn'); b.textContent = '✓ تم'; b.classList.add('ok'); setTimeout(() => { b.textContent = 'نسخ الناتج'; b.classList.remove('ok'); }, 1500); }
+    function copyEq() { const p = document.getElementById('scr-prev').textContent; navigator.clipboard.writeText(p || EQ + '= ' + D).catch(() => { }); }
+    function setMode(m) {
+      document.getElementById('g-s').style.display = m === 's' ? 'grid' : 'none';
+      document.getElementById('g-c').style.display = m === 'c' ? 'grid' : 'none';
+      document.getElementById('m-s').classList.toggle('on', m === 's');
+      document.getElementById('m-c').classList.toggle('on', m === 'c');
+    }
+
+    /* ── HISTORY ── */
+    let hist = JSON.parse(localStorage.getItem('sc_h') || '[]'), total = +localStorage.getItem('sc_t') || 0, sess = 0;
+    function addHist(eq, res, ops) {
+      hist.unshift({ id: Date.now(), eq, res, ops, time: new Date().toLocaleTimeString('ar'), date: new Date().toLocaleDateString('ar') });
+      if (hist.length > 500) hist.pop();
+      localStorage.setItem('sc_h', JSON.stringify(hist));
+      total++; sess++; localStorage.setItem('sc_t', total);
+      updateCounters(); updateHdr();
+    }
+    function updateCounters() { const s = document.getElementById('c-ses'), t = document.getElementById('c-tot'); if (s) s.textContent = sess; if (t) t.textContent = total; }
+    function updateHdr() { const el = document.getElementById('hdr-total'); if (el) el.textContent = total; }
+    function renderHist() {
+      const q = (document.getElementById('h-search')?.value || '').toLowerCase();
+      const fl = hist.filter(h => h.eq.toLowerCase().includes(q) || h.res.toLowerCase().includes(q));
+      const cnt = document.getElementById('h-cnt'); if (cnt) cnt.textContent = '(' + hist.length + ')';
+      const list = document.getElementById('h-list'); if (!list) return;
+      if (!fl.length) { list.innerHTML = '<div style="text-align:center;color:var(--sub2);padding:40px 0;font-size:.84rem;">لا توجد عمليات</div>'; return; }
+      list.innerHTML = fl.map((h, i) => `<div class="hi" style="animation-delay:${Math.min(i * .04, .25)}s"><div style="flex:1;min-width:0;"><div class="hi-eq">${esc(h.eq)}</div><div class="hi-res">= ${esc(h.res)}</div><div class="hi-meta">${h.date} • ${h.time}${h.ops > 0 ? `<span class="hi-ops">⚙ ${h.ops}</span>` : ''}</div></div><div class="hi-btns"><button class="sbtn" onclick="reuseHist('${esc(h.res)}')">استخدام</button><button class="sbtn d" onclick="delHist(${h.id})">✕</button></div></div>`).join('');
+      updateCounters();
+    }
+    function reuseHist(val) { D = val; EQ = ''; fresh = true; document.getElementById('scr-prev').textContent = ''; document.getElementById('scr-eq').textContent = ''; goTab('calc', document.getElementById('nb-calc')); updateDisplay(); }
+    function delHist(id) { hist = hist.filter(h => h.id !== id); localStorage.setItem('sc_h', JSON.stringify(hist)); renderHist(); }
+    function clearHist() { if (!confirm('حذف كل السجل؟')) return; hist = []; localStorage.setItem('sc_h', '[]'); renderHist(); }
+    function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+    /* ── CURRENCY ── */
+    const FALLBACK = { USD: 1, KWD: 0.3072, SAR: 3.75, AED: 3.6725, QAR: 3.64, BHD: 0.376, OMR: 0.385, EGP: 48.8, EUR: 0.92, GBP: 0.79 };
+    const CUR_NAMES = { KWD: '🇰🇼 دينار كويتي', SAR: '🇸🇦 ريال سعودي', AED: '🇦🇪 درهم إماراتي', QAR: '🇶🇦 ريال قطري', BHD: '🇧🇭 دينار بحريني', OMR: '🇴🇲 ريال عماني', EGP: '🇪🇬 جنيه مصري', USD: '🇺🇸 دولار أمريكي', EUR: '🇪🇺 يورو', GBP: '🇬🇧 جنيه إسترليني' };
+    let RATES = null, ratesOk = false, swapDeg = 0;
+
+    async function loadRates() {
+      const ico = document.getElementById('rf-ico'), txt = document.getElementById('rf-txt'), btn = document.getElementById('rfbtn');
+      if (ico) ico.style.animation = 'spSpin .8s linear infinite';
+      if (txt) txt.textContent = 'جاري...'; if (btn) btn.disabled = true;
+      let ok = false;
+      for (const url of ['https://api.exchangerate-api.com/v4/latest/USD', 'https://open.er-api.com/v6/latest/USD']) {
+        try {
+          const r = await fetch(url, { cache: 'no-cache' }); const d = await r.json();
+          const raw = d.rates || {};
+          if (raw.EUR || raw.KWD) {
+            RATES = {}; Object.keys(CUR_NAMES).forEach(c => { RATES[c] = raw[c] || FALLBACK[c]; }); RATES.USD = 1;
+            ratesOk = true; ok = true;
+            const src = url.includes('exchangerate') ? 'exchangerate-api' : 'open.er-api';
+            const el = document.getElementById('fx-src'); if (el) el.textContent = '🟢 ' + src + ' • ' + new Date().toLocaleTimeString('ar');
+            const ol = document.getElementById('fx-off'); if (ol) ol.style.display = 'none';
+            const lv = document.getElementById('rt-live'); if (lv) lv.textContent = '(حية 🟢)';
+            break;
+          }
+        } catch { }
+      } 
+      if (!ok) {
+        RATES = { ...FALLBACK }; ratesOk = false;
+        const el = document.getElementById('fx-src'); if (el) el.textContent = '🔴 أسعار تقريبية';
+        const ol = document.getElementById('fx-off'); if (ol) ol.style.display = 'block';
+        const lv = document.getElementById('rt-live'); if (lv) lv.textContent = '(تقريبية)';
+      }
+      renderRatesTable();
+      if (ico) ico.style.animation = 'none'; if (txt) txt.textContent = 'تحديث'; if (btn) btn.disabled = false;
+    }
+
+    function renderRatesTable() {
+      const el = document.getElementById('rates-tbl'); if (!el || !RATES) return;
+      el.innerHTML = Object.entries(CUR_NAMES).map(([c, n]) => `<div class="rt-row"><span>${n}</span><span class="rt-val">${Number(RATES[c]).toFixed(4)}</span></div>`).join('');
+    }
+
+    function doConvert() {
+      const errEl = document.getElementById('fx-err'), resEl = document.getElementById('fx-res');
+      errEl.style.display = 'none'; resEl.innerHTML = '';
+      const amt = parseFloat(document.getElementById('fx-amt').value);
+      const from = document.getElementById('fx-from').value, to = document.getElementById('fx-to').value;
+      if (!document.getElementById('fx-amt').value || isNaN(amt) || amt <= 0) { errEl.textContent = '⚠️ أدخل مبلغاً صحيحاً أولاً'; errEl.style.display = 'block'; return; }
+      const r = RATES || FALLBACK;
+      const val = (amt / r[from]) * r[to], rate = r[to] / r[from], irate = r[from] / r[to];
+      const fmt = n => { if (!isFinite(n)) return '—'; if (n >= 10000) return n.toLocaleString('ar', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); if (n >= 1) return parseFloat(n.toFixed(6)).toString(); return parseFloat(n.toFixed(8)).toString(); };
+      const ff = Object.entries(CUR_NAMES).find(([c]) => c === from)?.[1].split(' ')[0] || '';
+      const tf = Object.entries(CUR_NAMES).find(([c]) => c === to)?.[1].split(' ')[0] || '';
+      resEl.innerHTML = `<div class="fx-res"><div style="font-size:.7rem;color:var(--sub2);margin-bottom:5px;">${amt} ${ff} ${from} يساوي</div><div class="fx-big">${fmt(val)}<span>${tf} ${to}</span></div><hr class="fx-div"/><div class="fx-rate">1 ${from} = ${fmt(rate)} ${to}</div><div class="fx-rate">1 ${to} = ${fmt(irate)} ${from}</div></div>`;
+    }
+
+    function swapCur() {
+      const f = document.getElementById('fx-from'), t = document.getElementById('fx-to');
+      const tmp = f.value; f.value = t.value; t.value = tmp;
+      document.getElementById('fx-res').innerHTML = '';
+      document.getElementById('fx-err').style.display = 'none';
+      swapDeg += 180;
+      document.getElementById('swap-btn').style.transform = 'rotate(' + swapDeg + 'deg)';
+    }
+  </script>
+</body>
+
+</html>
